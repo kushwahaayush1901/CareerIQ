@@ -4,7 +4,7 @@ import re
 import json
 from pathlib import Path
 from typing import List, Union
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -35,10 +35,14 @@ class Settings(BaseSettings):
     )
 
     # Server Configuration
-    CAREERIQ_ENV: str = "development"
+    CAREERIQ_ENV: str = Field(
+        default="development",
+        validation_alias=AliasChoices("CAREERIQ_ENV", "ENVIRONMENT"),
+    )
     CAREERIQ_HOST: str = "127.0.0.1"
     CAREERIQ_PORT: int = 8000
     CAREERIQ_DEBUG: bool = True
+    CAREERIQ_SERVE_FRONTEND: bool = False
 
     # Security
     SECRET_KEY: str = Field(
@@ -55,7 +59,10 @@ class Settings(BaseSettings):
 
     # AI & LLM Providers (Gemini 3.8 Architecture)
     GEMINI_API_KEY: str = Field(default="", repr=False)
-    GEMINI_DEFAULT_MODEL: str = "gemini-3.8-flash"
+    GEMINI_DEFAULT_MODEL: str = Field(
+        default="gemini-3.8-flash",
+        validation_alias=AliasChoices("GEMINI_DEFAULT_MODEL", "GEMINI_MODEL"),
+    )
     GEMINI_REASONING_MODEL: str = "gemini-3.8-flash"
     GEMINI_THINKING_LEVEL: str = "LOW"  # MINIMAL, LOW, MEDIUM, HIGH
 

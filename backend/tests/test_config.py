@@ -183,3 +183,13 @@ def test_embedding_device_and_rag_defaults():
     with pytest.raises(ValidationError) as exc:
         Settings(EMBEDDING_DEVICE="tpu")
     assert "Invalid EMBEDDING_DEVICE" in str(exc.value)
+
+
+def test_render_environment_variable_aliases(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    monkeypatch.setenv("SECRET_KEY", "a" * 32)
+    s = Settings(_env_file=None)
+    assert s.CAREERIQ_ENV == "production"
+    assert s.GEMINI_DEFAULT_MODEL == "gemini-3.1-flash-lite"
+    assert s.CAREERIQ_SERVE_FRONTEND is False

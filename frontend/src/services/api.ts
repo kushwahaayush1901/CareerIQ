@@ -9,8 +9,15 @@ import {
   RAGQueryResponse,
 } from '../types';
 
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const API_BASE_URL = rawApiBase
+  ? rawApiBase.endsWith('/api/v1')
+    ? rawApiBase
+    : `${rawApiBase}/api/v1`
+  : '/api/v1';
+
 export const apiClient = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE_URL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

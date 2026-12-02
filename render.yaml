@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: careeriq
+    runtime: python
+    plan: free
+    buildCommand: bash scripts/render-build.sh
+    startCommand: bash scripts/render-start.sh
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.5
+      - key: CAREERIQ_ENV
+        value: production
+      - key: CAREERIQ_DEBUG
+        value: "False"
+      - key: CAREERIQ_SERVE_FRONTEND
+        value: "True"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_DEFAULT_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_REASONING_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_THINKING_LEVEL
+        value: LOW
+      - key: EMBEDDING_MODEL_NAME
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: EMBEDDING_DEVICE
+        value: cpu
+      - key: DATABASE_URL
+        value: sqlite:///./data/careeriq.db
+      - key: UPLOAD_DIR
+        value: ./data/uploads
+      - key: CHROMADB_DIR
+        value: ./data/chromadb
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      - key: HF_HUB_DISABLE_SYMLINKS_WARNING
+        value: "1"

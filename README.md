@@ -50,6 +50,8 @@ CareerIQ is a single-page **AI Document Intelligence** application powered by Re
 ```text
 CareerIQ/
 ├── .env.example
+├── .python-version
+├── render.yaml                   # Render single-service Blueprint
 ├── backend/
 │   ├── alembic/                  # Alembic migration environment and versions
 │   ├── alembic.ini
@@ -85,6 +87,8 @@ CareerIQ/
 │       ├── services/api.ts       # Typed Axios API client
 │       └── types/index.ts
 └── scripts/
+    ├── render-build.sh           # Render Linux build script (Python + Vite)
+    ├── render-start.sh           # Render startup script (Alembic + Uvicorn)
     ├── start-backend.bat
     └── start-frontend.bat
 ```
@@ -161,3 +165,22 @@ Run the frontend TypeScript check and production build:
 ```powershell
 npm --prefix frontend run build
 ```
+
+---
+
+## Deploying to Render
+
+CareerIQ ships ready for **single-service Render deployment** via [`render.yaml`](render.yaml) (FastAPI serves both `/api/v1/*` and the built Vite frontend when `CAREERIQ_SERVE_FRONTEND=True`):
+
+1. **Blueprint Deploy (Recommended):**
+   - In Render Dashboard, select **New + -> Blueprint** and connect `https://github.com/kushwahaayush1901/CareerIQ`.
+   - Render automatically detects `render.yaml`, `.python-version` (`3.12.5`), `scripts/render-build.sh`, and `scripts/render-start.sh`.
+   - Enter `GEMINI_API_KEY` when prompted (`SECRET_KEY` is auto-generated).
+2. **Manual Web Service Deploy:**
+   - **Runtime:** Python (`3.12.5`)
+   - **Build Command:** `bash scripts/render-build.sh`
+   - **Start Command:** `bash scripts/render-start.sh`
+   - **Health Check Path:** `/api/v1/health`
+   - **Required Environment Variables:** `GEMINI_API_KEY`, `SECRET_KEY` (at least 32 chars), `CAREERIQ_ENV=production`, `CAREERIQ_SERVE_FRONTEND=True`, `DATABASE_URL=sqlite:///./data/careeriq.db`.
+3. **Notes on RAM & Persistence:**
+   - PyTorch CPU + `all-MiniLM-L6-v2` + ChromaDB load lazily on the first upload/query (never at startup, so `/api/v1/health` stays responsive). On Render instances with 512 MB RAM, upgrading to a higher-memory plan (e.g., Standard) and attaching a persistent disk (updating `DATABASE_URL`, `UPLOAD_DIR`, and `CHROMADB_DIR` to the disk mount path) is recommended for production persistence.

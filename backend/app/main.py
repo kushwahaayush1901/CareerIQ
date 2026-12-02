@@ -1,11 +1,13 @@
 """Main FastAPI application entry point."""
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
-from backend.app.core.config import settings
+from backend.app.core.config import BASE_DIR, settings
 from backend.app.core.logging import logger
 from backend.app.core.exceptions import CareerIQException
 from backend.app.db.session import engine
@@ -89,12 +91,50 @@ async def general_exception_handler(request: Request, exc: Exception):
 # Register API Routers
 app.include_router(api_v1_router, prefix="/api/v1")
 
+_FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
+_FRONTEND_INDEX_FILE = _FRONTEND_DIST_DIR / "index.html"
+_FRONTEND_ASSETS_DIR = _FRONTEND_DIST_DIR / "assets"
 
-@app.get("/", tags=["Root"])
-def root():
-    return {
-        "message": "Welcome to CareerIQ Platform API",
-        "docs": "/docs",
-        "health": "/api/v1/health",
-        "version": "1.0.0",
-    }
+
+def configure_frontend_serving(target_app: FastAPI, dist_dir: Path = _FRONTEND_DIST_DIR) -> bool:
+    """
+    Mounts built Vite frontend assets and SPA catch-all when CAREERIQ_SERVE_FRONTEND=True.
+    Returns True if frontend static serving was enabled.
+    """
+    index_file = dist_dir / "index.html"
+    assets_dir = dist_dir / "assets"
+    if not index_file.is_file():
+        logger.warning(f"CAREERIQ_SERVE_FRONTEND is enabled, but '{index_file}' was not found.")
+        return False
+
+    if assets_dir.is_dir():
+        target_app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+    @target_app.get("/", include_in_schema=False)
+    def serve_spa_root():
+        return FileResponse(str(index_file))
+
+    @target_app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa_fallback(full_path: str):
+        if full_path.startswith(("api/", "docs", "redoc", "openapi.json")) or full_path == "api":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+        candidate = (dist_dir / full_path).resolve()
+        if candidate.is_file() and candidate.is_relative_to(dist_dir.resolve()):
+            return FileResponse(str(candidate))
+        return FileResponse(str(index_file))
+
+    logger.info(f"Single-service frontend static serving enabled from '{dist_dir}'.")
+    return True
+
+
+if settings.CAREERIQ_SERVE_FRONTEND and _FRONTEND_INDEX_FILE.is_file():
+    configure_frontend_serving(app, _FRONTEND_DIST_DIR)
+else:
+    @app.get("/", tags=["Root"])
+    def root():
+        return {
+            "message": "Welcome to CareerIQ Platform API",
+            "docs": "/docs",
+            "health": "/api/v1/health",
+            "version": "1.0.0",
+        }
