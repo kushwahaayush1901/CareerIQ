@@ -165,3 +165,21 @@ def test_upload_size_validation():
         Settings(MAX_UPLOAD_SIZE_BYTES=0)
     with pytest.raises(ValidationError):
         Settings(MAX_UPLOAD_SIZE_BYTES=-500)
+
+
+def test_embedding_device_and_rag_defaults():
+    s = Settings()
+    assert s.EMBEDDING_MODEL_NAME == "sentence-transformers/all-MiniLM-L6-v2"
+    assert s.EMBEDDING_DEVICE == "cpu"
+    assert s.RAG_CHUNK_SIZE == 700
+    assert s.RAG_CHUNK_OVERLAP == 150
+    assert s.MAX_UPLOAD_SIZE_BYTES == 10 * 1024 * 1024
+
+    # Case-insensitive normalization
+    assert Settings(EMBEDDING_DEVICE="CPU").EMBEDDING_DEVICE == "cpu"
+    assert Settings(EMBEDDING_DEVICE="cuda:0").EMBEDDING_DEVICE == "cuda:0"
+
+    # Invalid device rejected
+    with pytest.raises(ValidationError) as exc:
+        Settings(EMBEDDING_DEVICE="tpu")
+    assert "Invalid EMBEDDING_DEVICE" in str(exc.value)

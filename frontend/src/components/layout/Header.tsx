@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { checkHealth } from '../../services/api';
 import { HealthResponse } from '../../types';
-import { Database, Cpu, CheckCircle2, AlertCircle, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Database, Cpu, CheckCircle2, AlertCircle, AlertTriangle, RefreshCw, FileSearch } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -119,10 +119,17 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="h-16 border-b border-slate-800 bg-slate-900/60 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-10">
-      <div>
-        <h1 className="text-sm font-semibold text-slate-200">Career Intelligence Console</h1>
-        <p className="text-xs text-slate-400">Campus Placement Preparation & RAG Assistant</p>
+    <header className="h-16 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-10">
+      <div className="flex items-center gap-3">
+        <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-sm">
+          <FileSearch className="h-5 w-5 text-white" />
+        </div>
+        <div>
+          <h1 className="text-base font-bold text-white tracking-tight leading-tight">
+            Career<span className="text-indigo-400">IQ</span>
+          </h1>
+          <p className="text-[11px] text-slate-400">AI Document Intelligence</p>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">

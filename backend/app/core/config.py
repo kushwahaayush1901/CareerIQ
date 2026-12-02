@@ -61,6 +61,7 @@ class Settings(BaseSettings):
 
     # RAG & Embedding Settings
     EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
+    EMBEDDING_DEVICE: str = "cpu"
     RAG_CHUNK_SIZE: int = 700
     RAG_CHUNK_OVERLAP: int = 150
     RAG_TOP_K_RETRIEVAL: int = 15
@@ -162,6 +163,16 @@ class Settings(BaseSettings):
         if normalized not in valid_levels:
             raise ValueError(
                 f"Invalid GEMINI_THINKING_LEVEL '{v}'. Must be one of {sorted(valid_levels)}."
+            )
+        return normalized
+
+    @field_validator("EMBEDDING_DEVICE")
+    @classmethod
+    def validate_embedding_device(cls, v: str) -> str:
+        normalized = v.strip().lower()
+        if not re.match(r"^(cpu|cuda(:\d+)?|mps)$", normalized):
+            raise ValueError(
+                f"Invalid EMBEDDING_DEVICE '{v}'. Must be 'cpu', 'mps', 'cuda', or 'cuda:<index>'."
             )
         return normalized
 

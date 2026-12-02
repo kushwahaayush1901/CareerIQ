@@ -1,3 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Web Framework & Server
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
@@ -11,7 +13,16 @@ alembic==1.13.3
 
 # Utilities, HTTP & Security
 python-dotenv==1.0.1
-httpx==0.27.2
+httpx==0.28.1
 psutil==6.0.0
 pytest==8.3.3
 puremagic>=1.27
+
+# Phase 2 RAG Core, Document Parsing, Embeddings & LLM
+pymupdf==2.2
+python-docx==1.2.0
+langchain-text-splitters==1.2.0
+torch==2.15.0+cpu
+sentence-transformers==6.3.0
+chromadb==1.5.9
+google-genai==2.8.0
